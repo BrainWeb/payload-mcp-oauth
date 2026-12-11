@@ -106,6 +106,26 @@ function probePort(port) {
 }
 
 /** An OS-assigned free port. */
+/**
+ * Environment for the standalone install, with this monorepo's pnpm settings
+ * removed. `pnpm run` (pnpm 10) exports every setting from pnpm-workspace.yaml
+ * to child processes as npm_config_* variables: overrides, packageExtensions,
+ * trustPolicy, minimumReleaseAge and so on. Left in place they would make the
+ * "from-scratch" install resolve with the repo's private settings instead of
+ * what a real consumer gets. Network, registry and auth settings are kept so
+ * the install still works behind a proxy or against a private registry.
+ */
+export function consumerInstallEnv(env = process.env) {
+  const keep = /(proxy|registry|auth|cafile|^ca$|strict_ssl|userconfig|globalconfig)/i
+  const out = {}
+  for (const [key, value] of Object.entries(env)) {
+    const match = /^(?:npm|pnpm)_config_(.*)$/i.exec(key)
+    if (match && !keep.test(match[1] ?? '')) continue
+    out[key] = value
+  }
+  return out
+}
+
 export async function freePort() {
   const port = await probePort(0)
   if (port == null) throw new Error('could not acquire a free port')
@@ -338,9 +358,9 @@ export async function provisionApp({ appDir, port, publicUrl, log = () => {} }) 
   // Set strict-peer-dependencies=false deterministically, regardless of the host's
   // pnpm config. pnpm's own default is non-strict (what most consumers get), so a
   // clean install must succeed here. We deliberately do NOT force strict ON: pnpm
-  // 9.15 (the repo's pinned pnpm, used in CI) enforces strict inconsistently with
-  // pnpm 10 and exits 1 even with the peerDependencyRules applied — so forcing
-  // strict made the test pnpm-version-fragile. The rules above remain present so
+  // 9.15 enforced strict inconsistently with pnpm 10 and exited 1 even with the
+  // peerDependencyRules applied, so forcing strict made the test fragile across
+  // the pnpm versions consumers run. The rules above remain present so
   // the documented remedy is still exercised.
   writeFileSync(path.join(appDir, '.npmrc'), '\nstrict-peer-dependencies=false\n', { flag: 'a' })
 
@@ -348,7 +368,10 @@ export async function provisionApp({ appDir, port, publicUrl, log = () => {} }) 
   // --no-frozen-lockfile: the temp app has no lockfile (excluded above) and a
   // freshly-generated package.json, so it must resolve from scratch. CI sets
   // CI=true, which otherwise makes pnpm default to a frozen install and fail.
-  await run('pnpm', ['install', '--ignore-workspace', '--no-frozen-lockfile', '--config.strict-peer-dependencies=false'], { cwd: appDir })
+  await run('pnpm', ['install', '--ignore-workspace', '--no-frozen-lockfile', '--config.strict-peer-dependencies=false'], {
+    cwd: appDir,
+    env: consumerInstallEnv(),
+  })
 
   log('Regenerating the admin import map…')
   await runImportMap({ appDir, appEnv, log })
