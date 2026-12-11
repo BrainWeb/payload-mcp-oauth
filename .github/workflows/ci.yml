@@ -69,6 +69,18 @@ jobs:
         # test (`pnpm test:install`).
         run: pnpm --filter ./examples/payload-app test:int
 
+      - name: Example app production build
+        # The same `next build` Firebase App Hosting runs (Node 22). Catches
+        # dependency-resolution breaks the tests can't see, such as Payload UI
+        # bundling code that imports packages it doesn't declare. The env values
+        # are throwaway CI placeholders, not secrets.
+        if: matrix.node == 22
+        env:
+          PAYLOAD_SECRET: ci-build-placeholder-secret-not-used-at-runtime
+          DATABASE_URL: file:./ci-build.db
+          PMOAUTH_TOKEN_PEPPER: ci-build-placeholder-pepper-0000000000000000000000000000000000000000
+        run: pnpm --filter ./examples/payload-app build
+
   windows:
     # Every example-app script runs through cross-env, and on Windows cross-env
     # relies on cross-spawn to escape arguments for .cmd shims (next, vitest,

@@ -29,7 +29,7 @@ overrides:
   cross-spawn: '>=7.1.1 <8'
   ws: '>=8.23.0 <9'
 
-packageExtensionsChecksum: 594be6e535a6d00e5de93c241fa0d4c0
+packageExtensionsChecksum: aca916cc7e28aa4ffa246575f56f9be1
 
 importers:
 
@@ -6211,10 +6211,12 @@ snapshots:
       '@faceless-ui/modal': 3.0.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@faceless-ui/scroll-info': 2.0.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@faceless-ui/window-info': 3.0.1(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@floating-ui/react': 0.27.19(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@monaco-editor/react': 4.7.0(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       '@payloadcms/translations': 3.91.0
       '@swc/helpers': 0.5.23
       bson-objectid: 2.0.4
+      clsx: 2.1.1
       date-fns: 4.1.0
       dequal: 2.0.3
       md5: 2.3.0

@@ -82,10 +82,17 @@
         "@lexical/headless>happy-dom": ">=21.0.4 <22"
       }
     },
+    "//packageExtensions": "@payloadcms/ui bundles react-datepicker, whose code imports clsx and @floating-ui/react, but @payloadcms/ui does not declare them; with hoist=false (.npmrc) next build cannot resolve them. Re-check on each Payload bump and DELETE the @payloadcms/ui entry once its package.json declares both.",
     "packageExtensions": {
       "@payloadcms/drizzle": {
         "dependencies": {
           "drizzle-kit": "0.31.7"
+        }
+      },
+      "@payloadcms/ui": {
+        "dependencies": {
+          "@floating-ui/react": "^0.27.0",
+          "clsx": "^2.1.1"
         }
       }
     }
