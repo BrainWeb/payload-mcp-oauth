@@ -69,14 +69,18 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
       - name: Scan
+        # --text prints each finding to this log; --sarif-output also writes
+        # the file the upload step sends to code scanning. Without --text the
+        # log says only "N findings", which nobody without code-scanning access
+        # can act on.
         run: |
           semgrep scan \
             --config p/owasp-top-ten \
             --config p/typescript \
             --config p/nodejs \
             --error \
-            --sarif \
-            --output semgrep.sarif
+            --text \
+            --sarif-output=semgrep.sarif
         env:
           # Optional: set SEMGREP_APP_TOKEN for dashboard reporting
           SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
