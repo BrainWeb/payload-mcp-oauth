@@ -8,15 +8,27 @@ packages:
 # Supply-chain hardening:
 # - minimumReleaseAge: don't resolve versions published in the last 7 days
 #   (10080 minutes), giving the registry time to catch and pull malicious or
-#   broken releases. For a security fix that can't wait, add the exact version
-#   to minimumReleaseAgeExclude with a dated note, and remove it once 7 days
-#   have passed.
+#   broken releases. Security fixes can skip it: see minimumReleaseAgeExclude.
 # - blockExoticSubdeps: transitive dependencies may only come from the
 #   registry, not from git URLs or tarballs.
 # - trustPolicy: fail when a package version has weaker publishing trust
 #   evidence (provenance, trusted publisher) than earlier versions of the same
 #   package, a sign of a compromised publish.
 minimumReleaseAge: 10080
+
+# Security exceptions to the 7-day hold, for a fix that can't wait. Don't edit
+# by hand. Bump the dependency to the patched version (if `overrides` below has
+# an entry for it, raise that floor: the override decides the version, not
+# package.json), then run
+#   pnpm security:allow <package>@<version> <GHSA-…|CVE-…>
+# which adds that exact version plus everything released with it that the hold
+# blocks (next@x needs @next/env@x and nine @next/swc-*@x), under a comment
+# naming the advisory and the date. Exact versions only: a name without a
+# version would switch the hold off for that package for good.
+# `pnpm security:check` (Security workflow) fails when an entry has no advisory
+# or has passed the hold, so exceptions can't outlive their reason.
+minimumReleaseAgeExclude: []
+
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
 # Versions that fail trustPolicy without being a takeover. Each entry needs the
