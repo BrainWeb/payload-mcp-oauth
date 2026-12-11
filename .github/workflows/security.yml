@@ -34,9 +34,10 @@ jobs:
         # dist — so a dev-only advisory shouldn't gate releases.
         #
         # Two inputs shape this gate and both need periodic pruning:
-        #   • .pnpmfile.cjs   — minimum-version floors for transitive vulns
-        #   • package.json    — pnpm.auditConfig.ignoreCves, for advisories with
-        #                       NO patched release upstream
+        #   • pnpm-workspace.yaml overrides — minimum-version floors for
+        #     transitive vulns
+        #   • pnpm-workspace.yaml auditConfig.ignoreCves — advisories with NO
+        #     patched release upstream
         # Delete entries from either as soon as upstream catches up. A stale
         # floor or a lingering ignore makes this job report green on a real vuln.
         run: pnpm audit --prod --audit-level high
@@ -47,10 +48,12 @@ jobs:
         if: always()
         run: |
           echo "Ignored CVEs (no upstream fix available):"
-          node --input-type=module -e "
-            import { readFileSync } from 'node:fs'
-            const pkg = JSON.parse(readFileSync('package.json', 'utf8'))
-            const ignored = pkg.pnpm?.auditConfig?.ignoreCves ?? []
+          # Asks pnpm rather than parsing pnpm-workspace.yaml, so this reports
+          # exactly what the audit above applied. Prints nothing when unset.
+          pnpm config get auditConfig --json | node --input-type=module -e "
+            let raw = ''
+            for await (const chunk of process.stdin) raw += chunk
+            const ignored = raw.trim() ? (JSON.parse(raw).ignoreCves ?? []) : []
             console.log(ignored.length ? ignored.map((c) => '  ' + c).join('\n') : '  (none)')
           "
 

@@ -14,7 +14,7 @@ import path from 'node:path'
 import { test } from 'node:test'
 
 import { decodeEntities, parseConsentFields } from '../lib/handshake.mjs'
-import { freePort, makeAppEnv, portFree, readEnv, refreshAppSource, writeEnv } from '../lib/provision.mjs'
+import { consumerInstallEnv, freePort, makeAppEnv, portFree, readEnv, refreshAppSource, writeEnv } from '../lib/provision.mjs'
 
 test('decodeEntities decodes HTML entities and avoids double-unescaping', () => {
   assert.equal(decodeEntities('a&amp;b'), 'a&b')
@@ -128,4 +128,30 @@ test('portFree reports free vs busy ports without throwing', async () => {
   } finally {
     await new Promise((resolve) => srv.close(resolve))
   }
+})
+
+test('consumerInstallEnv drops workspace pnpm settings but keeps network, registry and auth', () => {
+  const env = consumerInstallEnv({
+    PATH: '/usr/bin',
+    npm_config_overrides: '{"ws":">=8.23.0 <9"}',
+    npm_config_trust_policy: 'no-downgrade',
+    npm_config_minimum_release_age: '10080',
+    npm_config_package_extensions: '{}',
+    pnpm_config_verify_deps_before_run: 'false',
+    npm_config_https_proxy: 'http://127.0.0.1:8080',
+    npm_config_noproxy: 'localhost',
+    npm_config_registry: 'https://registry.npmjs.org/',
+    npm_config__jsr_registry: 'https://npm.jsr.io/',
+    'npm_config_//registry.npmjs.org/:_authToken': 'secret',
+    NPM_CONFIG_USERCONFIG: '/root/.npmrc',
+  })
+  assert.deepEqual(Object.keys(env).sort(), [
+    'NPM_CONFIG_USERCONFIG',
+    'PATH',
+    'npm_config_//registry.npmjs.org/:_authToken',
+    'npm_config__jsr_registry',
+    'npm_config_https_proxy',
+    'npm_config_noproxy',
+    'npm_config_registry',
+  ])
 })
