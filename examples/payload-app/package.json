@@ -18,7 +18,8 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:integration",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "test:integration": "vitest run --passWithNoTests"
+    "test:integration": "vitest run --passWithNoTests",
+    "check:cross-env": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" tsx scripts/check-cross-env.mjs \"two words\""
   },
   "dependencies": {
     "@brainwebuk/payload-plugin-mcp-oauth": "workspace:*",

@@ -68,3 +68,41 @@ jobs:
         # OAuth handshake against the PUBLISHED package is covered by the install
         # test (`pnpm test:install`).
         run: pnpm --filter ./examples/payload-app test:int
+
+  windows:
+    # Every example-app script runs through cross-env, and on Windows cross-env
+    # relies on cross-spawn to escape arguments for .cmd shims (next, vitest,
+    # tsx). cross-spawn 7.1 changed that escaping to fix command and argument
+    # injection advisories, and nobody on the team runs Windows locally, so this
+    # job is the only place that path is exercised.
+    name: Windows (cross-env)
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build plugin
+        run: pnpm --filter './packages/plugin' build
+
+      - name: cross-env passes quoted values intact
+        # Same shape as the example's `build` script: a quoted, two-flag
+        # NODE_OPTIONS into a .cmd shim, plus a quoted argument. Asserts both
+        # arrive unchanged and that Node applied --max-old-space-size. (The real
+        # `build` can't be used here: it fails on every platform with Turbopack
+        # module-not-found errors that predate this job.)
+        run: pnpm --filter ./examples/payload-app check:cross-env
+
+      - name: Example app integration test
+        # cross-env into vitest's .cmd shim, then boots Payload with the plugin
+        # on Windows paths and the win32 libSQL binary.
+        run: pnpm --filter ./examples/payload-app test:int
