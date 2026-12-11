@@ -84,3 +84,11 @@ packageExtensions:
   '@payloadcms/drizzle':
     dependencies:
       drizzle-kit: '0.31.7'
+  # @payloadcms/ui bundles react-datepicker, whose code imports clsx and
+  # @floating-ui/react, but @payloadcms/ui does not declare them; with
+  # hoist=false (.npmrc) next build cannot resolve them. Re-check on each
+  # Payload bump and DELETE this entry once its package.json declares both.
+  '@payloadcms/ui':
+    dependencies:
+      '@floating-ui/react': '^0.27.0'
+      clsx: '^2.1.1'
