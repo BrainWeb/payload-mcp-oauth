@@ -457,6 +457,35 @@ pnpm typecheck                # type-check
 pnpm lint                     # lint
 ```
 
+### Releasing
+
+The npm package is built from `packages/plugin` and contains only `dist/`,
+`INSTALL_FOR_AGENTS.md`, `README.md` and `package.json` from that folder. Release
+a new version only when one of those changes. Changes to the example app, CI,
+`scripts/`, `pnpm-workspace.yaml` or the lockfile don't reach users, so they don't
+need a release.
+
+1. **Bump the version** in `packages/plugin/package.json`, in the same PR as the
+   change. While the version is below 1.0, use a minor bump (0.5.1 → 0.6.0) for a
+   change users must act on and a patch bump (0.5.1 → 0.5.2) for anything else.
+2. **Merge to `main`** and wait for CI on `main` to pass.
+3. **Publish a GitHub release.** Under Releases, choose *Draft a new release*,
+   create the tag `vX.Y.Z` on `main` (the same number as `package.json`), title
+   it `vX.Y.Z: <summary>`, and write the notes, including anything users must do
+   to upgrade. Publishing the release starts the *Publish to npm* workflow.
+4. **Check it worked.** The *Publish to npm* run for the release is green,
+   `npm view @brainwebuk/payload-plugin-mcp-oauth version` prints the new
+   version, and the Releases box on the repo page shows it as *Latest*.
+
+Don't publish with the *Run workflow* button on the *Publish to npm* workflow.
+It publishes whatever is on the branch without creating a tag or a release, so
+GitHub and npm stop agreeing (0.5.1 went out this way and has no tag or release).
+
+If the publish run fails, re-run the failed job from that run: it builds from the
+release's tag. npm never accepts the same version twice, and a tag that has been
+published must not be moved, so if the fix needs a code change, bump to the next
+patch and release that.
+
 ### Spin up a test site from the packaged plugin
 
 `test:install:serve` installs the **packed** plugin (`pnpm pack`, i.e. the real
