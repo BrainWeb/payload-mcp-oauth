@@ -77,6 +77,16 @@ To ship a security fix inside the 7 days:
 
 Use it only for an advisory with an ID. Never add a bare package name: that switches the hold off for that package permanently. Once 7 days have passed, `pnpm security:check` (in the Security workflow) fails until the group is deleted.
 
+## Releasing to npm
+
+The full steps are in `README.md` under "Releasing". The rules:
+
+- Release only when something npm ships changes: `dist/` (built from `packages/plugin/src`), `packages/plugin/package.json`, `packages/plugin/README.md` or `packages/plugin/INSTALL_FOR_AGENTS.md`. Changes elsewhere in the repo don't reach users.
+- Bump `version` in `packages/plugin/package.json` in the same PR as the change.
+- Publish by creating a GitHub release with the tag `vX.Y.Z` on `main`, after the PR merges and CI on `main` passes. The release starts `publish.yml`.
+- Never publish with the workflow's *Run workflow* button: it skips the tag and the release. 0.5.1 was published that way and has neither.
+- Never republish a version or move a published tag. If a publish needs a code fix, release the next patch.
+
 ## Development Tasks
 
 Atomic tasks are defined in `PROJECT_PLAN.md §6`, organized by phase (0–10). Use `PROJECT_PLAN.md §4.2` as the Definition of Done checklist for every task. Branch naming: `task/<id>-<slug>` (e.g. `task/t4-3-dynamic-client-registration`). Use Conventional Commits.

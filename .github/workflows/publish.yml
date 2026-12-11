@@ -5,9 +5,11 @@ name: Publish to npm
 # configured on npmjs.com (Package → Settings → Trusted Publisher) pointing at
 # this repo + this workflow filename.
 #
-# Release flow: bump packages/plugin/package.json version, commit + push, then
-# either publish a GitHub Release (auto-triggers this) or run it manually from
-# the Actions tab. Publishing a version that already exists on npm will fail.
+# Release flow (full steps in README.md, "Releasing"): bump
+# packages/plugin/package.json in the PR, merge, then publish a GitHub Release
+# tagged vX.Y.Z on main, which triggers this workflow. Don't use "Run workflow":
+# it publishes without a tag or release. Publishing a version that already
+# exists on npm will fail.
 
 on:
   release:
