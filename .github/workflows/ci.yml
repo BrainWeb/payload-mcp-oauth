@@ -61,6 +61,11 @@ jobs:
         # helpers (parsing, env I/O, source refresh).
         run: pnpm test:install-unit
 
+      - name: Release-age exception tool unit tests
+        # node:test coverage for scripts/release-age-exception.mjs (parsing,
+        # rewriting pnpm-workspace.yaml, reading pnpm's hold errors).
+        run: pnpm test:scripts-unit
+
       - name: Example app integration test
         # Boots Payload with the plugin (workspace source) and asserts the OAuth
         # collections + endpoints are wired and the schema pushes. Self-provides

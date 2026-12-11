@@ -17,7 +17,10 @@
     "test:install-unit": "node --test scripts/install-test/test/helpers.test.mjs",
     "check:docs": "pnpm --filter './packages/plugin' build && node scripts/check-doc-snippets.mjs",
     "dev:example": "pnpm --filter ./examples/payload-app dev",
-    "prepare": "husky"
+    "prepare": "husky",
+    "security:allow": "node scripts/release-age-exception.mjs allow",
+    "security:check": "node scripts/release-age-exception.mjs check",
+    "test:scripts-unit": "node --test scripts/release-age-exception.test.mjs"
   },
   "lint-staged": {
     "packages/plugin/src/**/*.ts": "eslint --fix"

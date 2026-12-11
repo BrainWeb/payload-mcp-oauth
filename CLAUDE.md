@@ -65,6 +65,18 @@ The plugin uses `tsup` for dual ESM + CJS output with `.d.ts` declarations. `pac
 
 **OAuth endpoints registered:** `/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `POST /api/oauth/register`, `GET /api/oauth/authorize`, `POST /api/oauth/consent`, `POST /api/oauth/token`, `POST /api/oauth/revoke`.
 
+## Dependency security
+
+All pnpm settings are in `pnpm-workspace.yaml`. pnpm refuses any version published less than 7 days ago (`minimumReleaseAge`), and any version with weaker publishing trust than earlier ones (`trustPolicy`).
+
+To ship a security fix inside the 7 days:
+
+1. Bump to the patched version. If `overrides` in `pnpm-workspace.yaml` has an entry for the package, raise that floor: the override decides the version, not `package.json`.
+2. Run `pnpm security:allow <package>@<version> <GHSA-…|CVE-…>`. It adds that version, and anything released with it that the hold also blocks, to `minimumReleaseAgeExclude` under a dated comment, and updates the lockfile.
+3. Commit `pnpm-workspace.yaml` and `pnpm-lock.yaml` together.
+
+Use it only for an advisory with an ID. Never add a bare package name: that switches the hold off for that package permanently. Once 7 days have passed, `pnpm security:check` (in the Security workflow) fails until the group is deleted.
+
 ## Development Tasks
 
 Atomic tasks are defined in `PROJECT_PLAN.md §6`, organized by phase (0–10). Use `PROJECT_PLAN.md §4.2` as the Definition of Done checklist for every task. Branch naming: `task/<id>-<slug>` (e.g. `task/t4-3-dynamic-client-registration`). Use Conventional Commits.
