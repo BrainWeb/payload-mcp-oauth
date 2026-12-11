@@ -55,7 +55,9 @@
       "proxy-addr": ">=2.0.8 <3",
       "source-map-js": ">=1.2.2 <2",
       "happy-dom": ">=21.0.4 <22",
-      "zod": ">=4.6.6 <5"
+      "zod": ">=4.6.6 <5",
+      "cross-spawn": ">=7.1.1 <8",
+      "ws": ">=8.23.0 <9"
     },
     "//overrides": "Minimum patched versions for transitive advisories, each bounded to the vulnerable major. Re-check when the Security workflow runs and DELETE any entry whose upstream has caught up — a stale override is worse than none, because it looks handled.",
     "auditConfig": {
